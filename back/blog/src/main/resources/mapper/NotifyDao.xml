@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.suse.blog.dao.NotifyDao">
+
+    <resultMap id="BaseResultMap" type="com.suse.blog.entity.Notify">
+        <id column="id" property="id"/>
+        <result column="author_id" property="authorId"/>
+        <result column="type" property="type"/>
+        <result column="content" property="content"/>
+        <result column="is_read" property="isRead"/>
+        <result column="create_time" property="createTime"/>
+        <result column="article_id" property="articleId"/>
+    </resultMap>
+
+    <select id="selectByAuthorId" resultMap="BaseResultMap">
+        SELECT * FROM b_notify WHERE author_id = #{authorId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByAuthorIdPage" resultMap="BaseResultMap">
+        SELECT * FROM b_notify WHERE author_id = #{authorId} ORDER BY create_time DESC LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByAuthorId" resultType="int">
+        SELECT COUNT(*) FROM b_notify WHERE author_id = #{authorId}
+    </select>
+
+    <insert id="insertNotify" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO b_notify (author_id, type, content, is_read, create_time, article_id)
+        VALUES (#{authorId}, #{type}, #{content}, 0, NOW(), #{articleId})
+    </insert>
+
+    <update id="markAsRead">
+        UPDATE b_notify SET is_read = 1 WHERE id = #{id}
+    </update>
+
+    <select id="countUnread" resultType="int">
+        SELECT COUNT(*) FROM b_notify WHERE author_id = #{authorId} AND is_read = 0
+    </select>
+
+    <delete id="deleteNotify">
+        DELETE FROM b_notify WHERE id = #{id}
+    </delete>
+
+    <delete id="clearNotifies">
+        DELETE FROM b_notify WHERE author_id = #{authorId}
+    </delete>
+
+</mapper>

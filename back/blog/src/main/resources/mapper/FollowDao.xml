@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.suse.blog.dao.FollowDao">
+
+    <select id="existsFollow" resultType="int">
+        SELECT COUNT(*) FROM b_follow
+        WHERE follow_id = #{followId} AND followed_id = #{followedId}
+    </select>
+
+    <insert id="insertFollow">
+        INSERT INTO b_follow (follow_id, followed_id, foltime)
+        VALUES (#{followId}, #{followedId}, NOW())
+    </insert>
+
+    <delete id="deleteFollow">
+        DELETE FROM b_follow WHERE follow_id = #{followId} AND followed_id = #{followedId}
+    </delete>
+
+    <select id="selectFollowIds" resultType="int">
+        SELECT followed_id FROM b_follow WHERE follow_id = #{followId}
+    </select>
+
+    <select id="selectFollowerIds" resultType="int">
+        SELECT follow_id FROM b_follow WHERE followed_id = #{followedId}
+    </select>
+
+    <select id="countFollow" resultType="int">
+        SELECT COUNT(*) FROM b_follow WHERE follow_id = #{followId}
+    </select>
+
+    <select id="countFollower" resultType="int">
+        SELECT COUNT(*) FROM b_follow WHERE followed_id = #{followedId}
+    </select>
+
+    <delete id="deleteByAuthorId">
+        DELETE FROM b_follow WHERE follow_id = #{authorId} OR followed_id = #{authorId}
+    </delete>
+</mapper>

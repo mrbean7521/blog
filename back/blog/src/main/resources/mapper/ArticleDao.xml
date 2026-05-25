@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.suse.blog.dao.ArticleDao">
+
+    <resultMap id="BaseResultMap" type="com.suse.blog.entity.Article">
+        <id column="id" property="id"/>
+        <result column="author_id" property="authorId"/>
+        <result column="title" property="title"/>
+        <result column="brief" property="brief"/>
+        <result column="content" property="content"/>
+        <result column="type" property="type"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="pubtime" property="pubtime"/>
+        <result column="status" property="status"/>
+        <!-- 新增 authorname 字段映射 -->
+        <result column="authorname" property="authorname"/>
+    </resultMap>
+
+    <!-- 根据ID查询 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT a.id, a.author_id, a.title, a.brief, a.content, a.type, a.like_count, a.pubtime, a.status, u.authorname
+        FROM b_article a
+                 LEFT JOIN b_user u ON a.author_id = u.id
+        WHERE a.id = #{id}
+    </select>
+
+    <!-- 条件查询（标题模糊、类型） -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT a.id, a.author_id, a.title, a.brief, a.content, a.type, a.like_count, a.pubtime, a.status, u.authorname
+        FROM b_article a
+        LEFT JOIN b_user u ON a.author_id = u.id
+        <where>
+            <if test="title != null and title != ''">
+                a.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="type != null and type != ''">
+                AND a.type = #{type}
+            </if>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+        </where>
+        ORDER BY a.pubtime ASC
+    </select>
+
+    <!-- 根据状态查询 -->
+    <select id="selectByStatus" resultMap="BaseResultMap">
+        SELECT a.id, a.author_id, a.title, a.brief, a.content, a.type, a.like_count, a.pubtime, a.status, u.authorname
+        FROM b_article a
+                 LEFT JOIN b_user u ON a.author_id = u.id
+        WHERE a.status = #{status}
+        ORDER BY a.pubtime DESC
+    </select>
+
+    <!-- 根据作者ID查询 -->
+    <select id="selectByAuthorId" resultMap="BaseResultMap">
+        SELECT a.id, a.author_id, a.title, a.brief, a.content, a.type, a.like_count, a.pubtime, a.status, u.authorname
+        FROM b_article a
+                 LEFT JOIN b_user u ON a.author_id = u.id
+        WHERE a.author_id = #{authorId}
+        ORDER BY a.pubtime DESC
+    </select>
+
+    <!-- 插入文章 -->
+    <insert id="insertArticle" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO b_article (author_id, title, brief, content, type, like_count, pubtime, status)
+        VALUES (#{authorId}, #{title}, #{brief}, #{content}, #{type}, 0, NOW(), 0)
+    </insert>
+
+    <!-- 更新文章（不更新 author_id, pubtime, like_count） -->
+    <update id="updateArticle">
+        UPDATE b_article
+        SET title = #{title},
+            brief = #{brief},
+            content = #{content},
+            type = #{type},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新点赞数 -->
+    <update id="updateLikeCount">
+        UPDATE b_article SET like_count = like_count + #{inc} WHERE id = #{id}
+    </update>
+
+    <!-- 删除文章 -->
+    <delete id="deleteArticle">
+        DELETE FROM b_article WHERE id = #{id}
+    </delete>
+
+<!--    批量删除-->
+    <delete id="batchDeleteArticles">
+        DELETE FROM b_article WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 根据ID列表查询 -->
+    <select id="selectByIds" resultMap="BaseResultMap">
+        SELECT a.id, a.author_id, a.title, a.brief, a.content, a.type, a.like_count, a.pubtime, a.status, u.authorname
+        FROM b_article a
+        LEFT JOIN b_user u ON a.author_id = u.id
+        WHERE a.id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectIdsByAuthorId" resultType="int">
+        SELECT id FROM b_article WHERE author_id = #{authorId}
+    </select>
+</mapper>

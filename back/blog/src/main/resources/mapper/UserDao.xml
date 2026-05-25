@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.suse.blog.dao.UserDao">
+
+    <resultMap id="BaseResultMap" type="com.suse.blog.entity.User">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="sex" property="sex"/>
+        <result column="brief" property="brief"/>
+        <result column="authorname" property="authorname"/>
+        <result column="avatar" property="avatar"/>
+        <result column="regtime" property="regtime"/>
+        <result column="email" property="email"/>
+        <result column="article_count" property="articleCount"/>
+        <result column="follow_count" property="followCount"/>
+        <result column="fans_count" property="fansCount"/>
+        <result column="status" property="status"/>
+        <result column="permission" property="permission"/>
+    </resultMap>
+
+    <!-- 根据用户名查询用户 -->
+    <select id="selectByUsername" resultMap="BaseResultMap">
+        SELECT id, username, password, sex, brief, authorname, avatar, regtime, email,
+               article_count, follow_count, fans_count, status, permission
+        FROM b_user
+        WHERE username = #{username}
+    </select>
+
+    <!-- 检查用户名是否存在 -->
+    <select id="countByUsername" resultType="int">
+        SELECT COUNT(*) FROM b_user WHERE username = #{username}
+    </select>
+
+    <!-- 检查邮箱是否存在 -->
+    <select id="countByEmail" resultType="int">
+        SELECT COUNT(*) FROM b_user WHERE email = #{email}
+    </select>
+
+    <!-- 插入用户 -->
+    <insert id="insertUser" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO b_user (
+            username, password, sex, brief, authorname, avatar, regtime, email,
+            article_count, follow_count, fans_count, status, permission
+        ) VALUES (
+                     #{username}, #{password}, #{sex}, #{brief}, #{authorname}, #{avatar},
+                     #{regtime}, #{email}, 0, 0, 0, 1, 0
+                 )
+    </insert>
+
+    <!-- 查询所有用户（支持用户名、昵称模糊搜索） -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT id, username, password, sex, brief, authorname, avatar, regtime, email,
+        article_count, follow_count, fans_count, status, permission
+        FROM b_user
+        <where>
+            <if test="keyword != null and keyword != ''">
+                username LIKE CONCAT('%', #{keyword}, '%')
+                OR authorname LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
+        ORDER BY id ASC
+    </select>
+
+    <!-- 根据ID查询用户 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT id, username, password, sex, brief, authorname, avatar, regtime, email,
+               article_count, follow_count, fans_count, status, permission
+        FROM b_user WHERE id = #{id}
+    </select>
+
+    <!-- 更新用户信息（不更新密码、注册时间、文章数等统计字段） -->
+    <update id="updateUser">
+        UPDATE b_user
+        SET sex = #{sex},
+            brief = #{brief},
+            authorname = #{authorname},
+            avatar = #{avatar},
+            email = #{email}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除用户（物理删除） -->
+    <delete id="deleteUser">
+        DELETE FROM b_user WHERE id = #{id}
+    </delete>
+
+    <!--    更新用户头像-->
+    <update id="updateAvatar">
+        UPDATE b_user SET avatar = #{avatar} WHERE id = #{id}
+    </update>
+
+    <!--    更新用户账号状态-->
+    <update id="updateUserStatus">
+        UPDATE b_user SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <!--    查询管理员id-->
+    <select id="selectAdminIds" resultType="int">
+        SELECT id FROM b_user WHERE permission = 1
+    </select>
+
+
+    <update id="increaseArticleCount">
+        UPDATE b_user SET article_count = article_count + #{increment} WHERE id = #{authorId}
+    </update>
+    <update id="decreaseArticleCount">
+        UPDATE b_user SET article_count = article_count - #{decrement} WHERE id = #{authorId}
+    </update>
+
+    <update id="updatePassword">
+        UPDATE b_user SET password = #{password} WHERE id = #{id}
+    </update>
+</mapper>

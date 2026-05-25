@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.suse.blog.dao.LikeDao">
+
+    <select id="existsLike" resultType="int">
+        SELECT COUNT(*) FROM b_like
+        WHERE author_id = #{authorId} AND article_id = #{articleId}
+    </select>
+
+    <insert id="insertLike">
+        INSERT INTO b_like (author_id, article_id, liketime)
+        VALUES (#{authorId}, #{articleId}, NOW())
+    </insert>
+
+    <delete id="deleteLike">
+        DELETE FROM b_like
+        WHERE author_id = #{authorId} AND article_id = #{articleId}
+    </delete>
+
+    <delete id="deleteByAuthorId">
+        DELETE FROM b_like WHERE author_id = #{authorId}
+    </delete>
+</mapper>
